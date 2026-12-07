@@ -14,14 +14,14 @@ void vnm_setup(vnmfixture* vf, gconstpointer test_data G_GNUC_UNUSED){
 void test_new(vnmfixture* vf, gconstpointer test_data G_GNUC_UNUSED){
     unsigned char tmp;
     g_assert_true( vf->vnm->running == VNMachine_halt_flag );
-    for(int i=0; i<255; i++){
+    for(int i=0; i<256; i++){
         tmp = vf->vnm->memory[i];
         g_assert_true( tmp == 0 );
     }
 }
 void test_writeRead(vnmfixture* vf, gconstpointer test_data G_GNUC_UNUSED){
-    for(int i =0; i<255; i++) VNMachine_memWrite( vf->vnm, i, i);
-    for(int i =0; i<255; i++) g_assert_true(VNMachine_memRead( vf->vnm, i) == i);
+    for(int i =0; i<256; i++) VNMachine_memWrite( vf->vnm, i, i);
+    for(int i =0; i<256; i++) g_assert_true(VNMachine_memRead( vf->vnm, i) == i);
 }
 
 void test_inOut(vnmfixture* vf, gconstpointer test_data G_GNUC_UNUSED){
@@ -63,8 +63,8 @@ int main(int argc, char** argv){
     g_test_init(&argc, &argv, NULL);
     g_test_add( "/VNMachine/setup-teardown", vnmfixture, NULL,
                     vnm_setup, test_new, vnm_teardown);
-    //g_test_add( "/VNMachine/mem-writeRead", vnmfixture, NULL,
-                    //vnm_setup, test_writeRead, vnm_teardown);
+    g_test_add( "/VNMachine/mem-writeRead", vnmfixture, NULL,
+                    vnm_setup, test_writeRead, vnm_teardown);
     g_test_add( "/VNMachine/inOut", vnmfixture, NULL,
                     vnm_setup, test_inOut, vnm_teardown);
     g_test_add( "/VNMachine/bootShutdown", vnmfixture, NULL,

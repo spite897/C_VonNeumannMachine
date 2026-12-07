@@ -60,7 +60,7 @@ VNMachine* VNMachine_new(void){
     ret->output_buffer = malloc(sizeof(unsigned char));
     if(!(ret->memory && ret->input_buffer && ret->output_buffer) ){ perror("malloc"); abort();}
 
-    for( int i =0; i<255; i++)  ret->memory[i] = 0;
+    for( int i =0; i<256; i++)  ret->memory[i] = 0;
     ret->running = VNMachine_halt_flag;
 
     REPORT("VNM created \n");
