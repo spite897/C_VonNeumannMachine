@@ -4,6 +4,7 @@
  */
 #include<stdio.h>
 #include<stdlib.h>
+#include<stdint.h>
 #include"VNMachine.h"
 
 /** \mainpage
@@ -37,8 +38,6 @@ VNMachine_test: VNMachine.o
 
 /** Create a new VNM object, with the memory initialized to 0.
  *
- * If \ref VNMachine_running_flag or \ref VNMachine_halt_flag hasn't init yet, it will be set.
- *
  * \return new VNM object.
  */
 VNMachine* VNMachine_new(void){
@@ -47,9 +46,9 @@ VNMachine* VNMachine_new(void){
     if( !ret ) { perror("malloc"); abort();}
     *ret = (VNMachine){};
 
-    ret->memory = malloc(sizeof(unsigned char)*256);
-    ret->input_buffer = malloc(sizeof(unsigned char));
-    ret->output_buffer = malloc(sizeof(unsigned char));
+    ret->memory = malloc(sizeof(uint8_t)*256);
+    ret->input_buffer = malloc(sizeof(uint8_t));
+    ret->output_buffer = malloc(sizeof(uint8_t));
     if(!(ret->memory && ret->input_buffer && ret->output_buffer) ){ perror("malloc"); abort();}
 
     for( int i =0; i<256; i++)  ret->memory[i] = 0;
@@ -74,7 +73,7 @@ void VNMachine_free( VNMachine* VNM ){
  *
  * \param address the 8-bit address of the VNM mem
  * */
-unsigned char VNMachine_memRead( VNMachine* VNM, unsigned char address ){
+uint8_t VNMachine_memRead( VNMachine* VNM, uint8_t address ){
     VNMAC( address );
     REPORT("VNM mem fetch at %08b \t; value : %08b \n", address, VNM-> memory[address]);
     return VNM -> memory[address] ;
@@ -83,7 +82,7 @@ unsigned char VNMachine_memRead( VNMachine* VNM, unsigned char address ){
  *
  * \param address the 8-bit address of the VNM mem
  * */
-void VNMachine_memWrite( VNMachine* VNM, unsigned char address, unsigned char value ){
+void VNMachine_memWrite( VNMachine* VNM, uint8_t address, uint8_t value ){
     VNMAC( address );
     VNM -> memory[address] = value ;
     REPORT("VNM mem write at %08b \t; value : %08b \n", address, value);
@@ -93,7 +92,7 @@ void VNMachine_memWrite( VNMachine* VNM, unsigned char address, unsigned char va
  *
  * \param address the 8-bit address of the VNM mem
  * */
-void VNMachine_inputToMemory( VNMachine* VNM, unsigned char address){
+void VNMachine_inputToMemory( VNMachine* VNM, uint8_t address){
     VNMAC( address );
     VNMachine_memWrite( VNM, address, * (VNM->input_buffer));
     REPORT("VNM mem input2mem at %08b \t; value : %08b \n", address, *VNM->input_buffer);
@@ -102,7 +101,7 @@ void VNMachine_inputToMemory( VNMachine* VNM, unsigned char address){
  *
  * \param address the 8-bit address of the VNM mem
  * */
-void VNMachine_outputFromMemory( VNMachine* VNM, unsigned char address ){
+void VNMachine_outputFromMemory( VNMachine* VNM, uint8_t address ){
     VNMAC( address );
     *(VNM -> output_buffer) = VNM -> memory[address];
     REPORT("VNM mem mem2output at %08b \t; value : %08b \n", address, *VNM->output_buffer);
@@ -112,7 +111,7 @@ void VNMachine_outputFromMemory( VNMachine* VNM, unsigned char address ){
  *
  * \param operand the data to be added with VNM acc.
  * */
-void VNMachine_aluAdd( VNMachine* VNM, unsigned char operand ){
+void VNMachine_aluAdd( VNMachine* VNM, uint8_t operand ){
     VNM->acc += operand;
     REPORT("VNM alu add \t; new value : %08b \n", VNM->acc);
 }
@@ -120,7 +119,7 @@ void VNMachine_aluAdd( VNMachine* VNM, unsigned char operand ){
  *
  * \param operand the data to be loadet to VNM acc.
  * */
-void VNMachine_aluLoad( VNMachine* VNM, unsigned char operand ){
+void VNMachine_aluLoad( VNMachine* VNM, uint8_t operand ){
     VNM->acc = operand;
     REPORT("VNM alu load \t; value : %08b \n", operand);
 }
@@ -130,13 +129,13 @@ static void cmd_load (VNMachine* VNM) { REPORT("VNMCMD load\n"); cmd_read(VNM); 
 static void cmd_add (VNMachine* VNM) { REPORT("VNMCMD add\n"); cmd_read(VNM); VNM->acc+= VNM ->reg; }
 static void cmd_store (VNMachine* VNM) { REPORT("VNMCMD store\n"); cmd_read(VNM); VNMachine_memWrite(VNM, VNM->reg, VNM->acc );  }
 static void cmd_shutdown( VNMachine* VNM ) {REPORT("VNMCMD shutdown\n");VNMachine_PCShutdown( VNM );}
-unsigned char VNMachine_ctrlFetch( VNMachine* VNM ){
-    unsigned char inst = VNM-> memory[VNM->pc] ;
+uint8_t VNMachine_ctrlFetch( VNMachine* VNM ){
+    uint8_t inst = VNM-> memory[VNM->pc] ;
     REPORT("VNM ctrl fetch at %08b \t; value : %08b \n", VNM->pc, inst);
     VNM->pc++;
     return inst;
 }
-vnmcmd* VNMachine_ctrlDecode( VNMachine* VNM, unsigned char inst){
+vnmcmd* VNMachine_ctrlDecode( VNMachine* VNM, uint8_t inst){
     REPORT("VNM decoding \t; source code : %08b\n", inst);
     switch (inst) {
             case 1  :   return cmd_load ;
