@@ -34,6 +34,7 @@ typedef void vnmcmd( VNMachine* );
 
 VNMachine* VNMachine_new(void);
 void VNMachine_free( VNMachine* VNM );
+int VNMachine_isRunning( VNMachine* VNM);
 
 void VNMachine_inputToMemory( VNMachine* VNM, uint8_t address);
 void VNMachine_outputFromMemory( VNMachine* VNM, uint8_t address );

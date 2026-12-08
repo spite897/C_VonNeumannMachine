@@ -7,6 +7,7 @@ typedef struct {
 
 void vnm_setup(vnmfixture* vf, gconstpointer test_data G_GNUC_UNUSED){
     vf->vnm = VNMachine_new();
+    g_assert_nonnull(vf->vnm);
 }
 
 void test_new(vnmfixture* vf, gconstpointer test_data G_GNUC_UNUSED){
@@ -51,6 +52,10 @@ void test_plusCalculate(vnmfixture* vf, gconstpointer test_data G_GNUC_UNUSED){
     VNMachine_memWrite( vf->vnm, 5, 200);
     VNMachine_memWrite( vf->vnm, 6, 255);
     VNMachine_PCBoot(vf->vnm);
+    g_assert_cmpuint(VNMachine_memRead(vf->vnm,200),==,110);
+    g_assert_cmpuint(vf->vnm->acc,==,110);
+    g_assert_cmpuint(vf->vnm->pc,==,7);
+    g_assert_false(VNMachine_isRunning(vf->vnm));
 }
 
 void vnm_teardown(vnmfixture* vf, gconstpointer test_data G_GNUC_UNUSED){
@@ -59,7 +64,7 @@ void vnm_teardown(vnmfixture* vf, gconstpointer test_data G_GNUC_UNUSED){
 
 int main(int argc, char** argv){
     g_test_init(&argc, &argv, NULL);
-    g_test_add( "/VNMachine/setup-teardown", vnmfixture, NULL,
+    g_test_add( "/VNMachine/new", vnmfixture, NULL,
                     vnm_setup, test_new, vnm_teardown);
     g_test_add( "/VNMachine/mem-writeRead", vnmfixture, NULL,
                     vnm_setup, test_writeRead, vnm_teardown);

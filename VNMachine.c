@@ -47,8 +47,8 @@ VNMachine* VNMachine_new(void){
     if( !ret ) { perror("malloc"); abort();}
 
     ret->memory = calloc(256,sizeof(uint8_t));
-    ret->input_buffer = malloc(sizeof(uint8_t));
-    ret->output_buffer = malloc(sizeof(uint8_t));
+    ret->input_buffer = calloc(1,sizeof(uint8_t));
+    ret->output_buffer = calloc(1,sizeof(uint8_t));
     if(!(ret->memory && ret->input_buffer && ret->output_buffer) ){ perror("malloc"); abort();}
 
     ret->state = VNM_STATE_HALT;
@@ -61,11 +61,21 @@ VNMachine* VNMachine_new(void){
 /** free the VNM object.
  */
 void VNMachine_free( VNMachine* VNM ){
+    if(!VNM) return;
     free( VNM-> memory );
     free( VNM-> input_buffer);
     free( VNM-> output_buffer);
     free( VNM);
     REPORT("VNM teardown \n");
+}
+
+/** return 1 or 0 to check the VNM is running or halted.
+ *
+ * \return 1 => run  ;  0 => halt
+ */
+int VNMachine_isRunning( VNMachine* VNM){
+    if( VNM->state == VNM_STATE_RUN )   return 1;
+    else                                return 0;
 }
 
 /** Get the data from VNM mem of given address.
@@ -102,7 +112,7 @@ void VNMachine_inputToMemory( VNMachine* VNM, uint8_t address){
  * */
 void VNMachine_outputFromMemory( VNMachine* VNM, uint8_t address ){
     VNMAC( address );
-    *(VNM -> output_buffer) = VNM -> memory[address];
+    *(VNM -> output_buffer) = VNMachine_memRead(VNM, address);
     REPORT("VNM mem mem2output at %08b \t; value : %08b \n", address, *VNM->output_buffer);
 }
 
@@ -129,7 +139,7 @@ static void cmd_add (VNMachine* VNM) { REPORT("VNMCMD add\n")       ; cmd_read(V
 static void cmd_store (VNMachine* VNM) { REPORT("VNMCMD store\n")   ; cmd_read(VNM); VNMachine_memWrite(VNM, VNM->reg, VNM->acc );  }
 static void cmd_shutdown( VNMachine* VNM ) {REPORT("VNMCMD shutdown\n");VNMachine_PCShutdown( VNM );}
 uint8_t VNMachine_ctrlFetch( VNMachine* VNM ){
-    uint8_t inst = VNM-> memory[VNM->pc] ;
+    uint8_t inst = VNMachine_memRead( VNM, VNM->pc );
     REPORT("VNM ctrl fetch at %08b \t; value : %08b \n", VNM->pc, inst);
     VNM->pc++;
     return inst;
@@ -161,7 +171,7 @@ void VNMachine_PCShutdown( VNMachine* VNM ){
     REPORT("VNM Shutdown \t; exit pc value : %08b \n", VNM->pc );
 }
 void VNMachine_PCStep( VNMachine* VNM ){
-    if(VNM->state == VNM_STATE_HALT) {perror("try to STEP when VNM is halted\n"); abort();}
+    if(!VNMachine_isRunning(VNM)) {perror("try to STEP when VNM is halted\n"); abort();}
     REPORT("VNM Running \t; Current pc value : %08b \n", VNM->pc );
     VNMachine_ctrlExecute( VNM, 
         VNMachine_ctrlDecode( VNM, 
@@ -169,7 +179,7 @@ void VNMachine_PCStep( VNMachine* VNM ){
 }
 void VNMachine_PCRun( VNMachine* VNM ){
     uint8_t cycles = 0;
-    while( VNM-> state == VNM_STATE_RUN ){
+    while( VNMachine_isRunning(VNM) ){
         VNMachine_PCStep( VNM );
         cycles ++;
         if ( cycles == VNMACHINE_PC_MAX_CYCLE ) break;
