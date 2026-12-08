@@ -6,7 +6,8 @@
 #include<stdlib.h>
 #include<stdint.h>
 
-#define VNMACHINE_REPORT_EVERY_OPERATION /**< control the marco \ref REPORT performance */
+#define VNMACHINE_REPORT_EVERY_OPERATION    /**< control the marco \ref REPORT performance */
+#define VNMACHINE_PC_MAX_CYCLE 256         /**< the max step of one RUN */
 
 typedef enum { VNM_STATE_HALT, VNM_STATE_RUN } VNMState; /**< the enum to show the running state of VNM. */
 

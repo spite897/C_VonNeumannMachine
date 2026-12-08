@@ -159,12 +159,19 @@ void VNMachine_PCShutdown( VNMachine* VNM ){
     VNM->state =  VNM_STATE_HALT;
     REPORT("VNM Shutdown \t; exit pc value : %08b \n", VNM->pc );
 }
+void VNMachine_PCStep( VNMachine* VNM ){
+    if(VNM->state == VNM_STATE_HALT) {perror("try to STEP when VNM is halted\n"); abort();}
+    REPORT("VNM Running \t; Current pc value : %08b \n", VNM->pc );
+    VNMachine_ctrlExecute( VNM, 
+        VNMachine_ctrlDecode( VNM, 
+        VNMachine_ctrlFetch( VNM )));
+}
 void VNMachine_PCRun( VNMachine* VNM ){
+    uint8_t cycles = 0;
     while( VNM-> state == VNM_STATE_RUN ){
-        REPORT("VNM Running \t; Current pc value : %08b \n", VNM->pc );
-        VNMachine_ctrlExecute( VNM, 
-                        VNMachine_ctrlDecode( VNM, 
-                        VNMachine_ctrlFetch( VNM )));
+        VNMachine_PCStep( VNM );
+        cycles ++;
+        if ( cycles == VNMACHINE_PC_MAX_CYCLE ) break;
     }
 }
 
@@ -172,3 +179,4 @@ void VNMachine_PCRun( VNMachine* VNM ){
 #undef VNMAC
 #undef REPORT
 #undef VNMACHINE_REPORT_EVERY_OPERATION
+#undef VNMACHINE_PC_MAX_CYCLE
