@@ -125,9 +125,9 @@ void VNMachine_aluLoad( VNMachine* VNM, uint8_t operand ){
 }
 
 static void cmd_read (VNMachine* VNM) { VNM->reg = VNMachine_memRead(VNM, VNM->pc);VNM->pc++;}
-static void cmd_load (VNMachine* VNM) { REPORT("VNMCMD load\n"); cmd_read(VNM); VNM->acc = VNM -> reg; }
-static void cmd_add (VNMachine* VNM) { REPORT("VNMCMD add\n"); cmd_read(VNM); VNM->acc+= VNM ->reg; }
-static void cmd_store (VNMachine* VNM) { REPORT("VNMCMD store\n"); cmd_read(VNM); VNMachine_memWrite(VNM, VNM->reg, VNM->acc );  }
+static void cmd_load (VNMachine* VNM) { REPORT("VNMCMD load\n")     ; cmd_read(VNM); VNMachine_aluLoad(VNM, VNM->reg); }
+static void cmd_add (VNMachine* VNM) { REPORT("VNMCMD add\n")       ; cmd_read(VNM); VNMachine_aluAdd(VNM, VNM->reg); }
+static void cmd_store (VNMachine* VNM) { REPORT("VNMCMD store\n")   ; cmd_read(VNM); VNMachine_memWrite(VNM, VNM->reg, VNM->acc );  }
 static void cmd_shutdown( VNMachine* VNM ) {REPORT("VNMCMD shutdown\n");VNMachine_PCShutdown( VNM );}
 uint8_t VNMachine_ctrlFetch( VNMachine* VNM ){
     uint8_t inst = VNM-> memory[VNM->pc] ;
