@@ -2,6 +2,9 @@
  * A program implements a simple 8bit VonNeumann Machine, only including a input-output system, 
  * mem read and write, plus calculation, a simple decode controller.
  */
+#ifndef VNMACHINE_H
+#define VNMACHINE_H
+
 #include<stdio.h>
 #include<stdlib.h>
 #include<stdint.h>
@@ -48,3 +51,4 @@ void VNMachine_ctrlExecute( VNMachine* VNM, vnmcmd* exec );
 void VNMachine_PCBoot( VNMachine* VNM );
 void VNMachine_PCShutdown( VNMachine* VNM );
 void VNMachine_PCRun( VNMachine* VNM);
+#endif
