@@ -143,7 +143,7 @@ vnmcmd* VNMachine_ctrlDecode( VNMachine* VNM, uint8_t inst){
             case VNM_OP_STORE  :   return cmd_store ;
             case VNM_OP_SHUTDOWN:   return cmd_shutdown ;
     }
-    perror("decode vnmcmd failed\n"); abort();
+    fprintf(stderr,"decode vnmcmd failed ; failed code : %08b\n", inst); abort();
 }
 void VNMachine_ctrlExecute( VNMachine* VNM, vnmcmd* exec ){
     REPORT("VNM into cmd\n");
