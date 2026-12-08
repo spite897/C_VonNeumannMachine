@@ -8,7 +8,7 @@
 
 #define VNMACHINE_REPORT_EVERY_OPERATION /**< control the marco \ref REPORT performance */
 
-typedef enum { VNM_ENUM_HALT, VNM_ENUM_RUN } VNMState; /**< the enum to show the running state of VNM. */
+typedef enum { VNM_STATE_HALT, VNM_STATE_RUN } VNMState; /**< the enum to show the running state of VNM. */
 
 /** The VNM obj 
  * the (UPPERCASE_TEXT) refers to the part be simulated. 

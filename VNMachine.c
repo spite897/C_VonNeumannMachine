@@ -52,7 +52,7 @@ VNMachine* VNMachine_new(void){
     if(!(ret->memory && ret->input_buffer && ret->output_buffer) ){ perror("malloc"); abort();}
 
     for( int i =0; i<256; i++)  ret->memory[i] = 0;
-    ret->state = VNM_ENUM_HALT;
+    ret->state = VNM_STATE_HALT;
 
     REPORT("VNM created \n");
 
@@ -135,6 +135,7 @@ uint8_t VNMachine_ctrlFetch( VNMachine* VNM ){
     VNM->pc++;
     return inst;
 }
+//typedef enum{ VNM_OP
 vnmcmd* VNMachine_ctrlDecode( VNMachine* VNM, uint8_t inst){
     REPORT("VNM decoding \t; source code : %08b\n", inst);
     switch (inst) {
@@ -151,17 +152,17 @@ void VNMachine_ctrlExecute( VNMachine* VNM, vnmcmd* exec ){
 }
 
 void VNMachine_PCBoot( VNMachine* VNM ){
-    VNM->state =  VNM_ENUM_RUN;
+    VNM->state =  VNM_STATE_RUN;
     VNM->pc = 0;
     REPORT("VNM Boot \t; start reading cmd from address 00000000 \n");
     VNMachine_PCRun( VNM);
 }
 void VNMachine_PCShutdown( VNMachine* VNM ){
-    VNM->state =  VNM_ENUM_HALT;
+    VNM->state =  VNM_STATE_HALT;
     REPORT("VNM Shutdown \t; exit pc value : %08b \n", VNM->pc );
 }
 void VNMachine_PCRun( VNMachine* VNM ){
-    while( VNM-> state == VNM_ENUM_RUN ){
+    while( VNM-> state == VNM_STATE_RUN ){
         REPORT("VNM Running \t; Current pc value : %08b \n", VNM->pc );
         VNMachine_ctrlExecute( VNM, 
                         VNMachine_ctrlDecode( VNM, 
