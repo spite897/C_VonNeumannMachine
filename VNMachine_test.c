@@ -1,8 +1,6 @@
 #include<glib.h>
 #include"VNMachine.h"
 
-extern void* VNMachine_halt_flag;
-
 typedef struct {
     VNMachine* vnm;
 }vnmfixture;

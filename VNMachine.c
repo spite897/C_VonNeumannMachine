@@ -28,12 +28,12 @@ VNMachine_test: VNMachine.o
 *
 * Make sure your OS having required packs installed.
 */
-#define REPORT(...) printf(__VA_ARGS__); /**< the marco used to output test content. Disable by set \ref VNMACHINE_REPORT_EVERY_OPERATION. */
+#define REPORT(...) fprintf(stderr,__VA_ARGS__) /**< the marco used to output test content. Disable by set \ref VNMACHINE_REPORT_EVERY_OPERATION. */
 #define VNMAC(address) if( address < 0 || address > 255 ){ perror("outOfMemRange"); abort();}/** The marco used to check if the index of VNM's memory is out of range.TODO : a marco to disable this check.*/
 
 #ifndef VNMACHINE_REPORT_EVERY_OPERATION
 #undef REPORT 
-#define REPORT(x) ;
+#define REPORT(...) ((void)0)
 #endif
 
 /** Create a new VNM object, with the memory initialized to 0.
