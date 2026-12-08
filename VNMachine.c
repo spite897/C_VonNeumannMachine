@@ -29,7 +29,8 @@ VNMachine_test: VNMachine.o
 * Make sure your OS having required packs installed.
 */
 #define REPORT(...) fprintf(stderr,__VA_ARGS__) /**< the marco used to output test content. Disable by set \ref VNMACHINE_REPORT_EVERY_OPERATION. */
-#define VNMAC(address) if( address < 0 || address > 255 ){ perror("outOfMemRange"); abort();}/** The marco used to check if the index of VNM's memory is out of range.TODO : a marco to disable this check.*/
+//#define VNMAC(address) if( address < 0 || address > 255 ){ perror("outOfMemRange"); abort();}/** The marco used to check if the index of VNM's memory is out of range.TODO : a marco to disable this check.*/
+#define VNMAC(x) ((void)0)
 
 #ifndef VNMACHINE_REPORT_EVERY_OPERATION
 #undef REPORT 
