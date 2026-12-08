@@ -13,7 +13,7 @@ void vnm_setup(vnmfixture* vf, gconstpointer test_data G_GNUC_UNUSED){
 
 void test_new(vnmfixture* vf, gconstpointer test_data G_GNUC_UNUSED){
     unsigned char tmp;
-    g_assert_true( vf->vnm->running == VNMachine_halt_flag );
+    g_assert_true( vf->vnm->state == VNM_ENUM_HALT );
     for(int i=0; i<256; i++){
         tmp = vf->vnm->memory[i];
         g_assert_true( tmp == 0 );

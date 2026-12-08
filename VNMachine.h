@@ -7,8 +7,7 @@
 
 #define VNMACHINE_REPORT_EVERY_OPERATION /**< control the marco \ref REPORT performance */
 
-extern void* VNMachine_running_flag;
-extern void* VNMachine_shutdown_flag;
+typedef enum { VNM_ENUM_HALT, VNM_ENUM_RUN } VNMState; /**< the enum to show the running state of VNM. */
 
 /** The VNM obj 
  * the (UPPERCASE_TEXT) refers to the part be simulated. 
@@ -20,7 +19,7 @@ typedef struct VNMachine{
     unsigned char reg;           /**< (ALU) temporary register*/
 
     unsigned char pc;            /**< (CTRL) address to next instruction */
-    unsigned char* running;       /**< (CTRL) running flag */
+    VNMState state;              /**< (CTRL) running flag */
 
     unsigned char* input_buffer;        /**< (INPUT DEVICE) */
     unsigned char* output_buffer;       /**< (OUTPUT DEVICE) */

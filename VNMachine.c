@@ -35,9 +35,6 @@ VNMachine_test: VNMachine.o
 #define REPORT(x) ;
 #endif
 
-void* VNMachine_running_flag;   /**< init when \ref VNMachine_new is first called */
-void* VNMachine_halt_flag;  /**< init when \ref VNMachine_new is first called */
-
 /** Create a new VNM object, with the memory initialized to 0.
  *
  * If \ref VNMachine_running_flag or \ref VNMachine_halt_flag hasn't init yet, it will be set.
@@ -45,11 +42,6 @@ void* VNMachine_halt_flag;  /**< init when \ref VNMachine_new is first called */
  * \return new VNM object.
  */
 VNMachine* VNMachine_new(void){
-    static unsigned char VNMR_flag, VNMS_flag;
-    if( !VNMachine_running_flag || ! VNMachine_halt_flag ) {
-        VNMachine_running_flag = &VNMR_flag ;
-        VNMachine_halt_flag = &VNMS_flag ;
-    }
 
     VNMachine* ret = malloc(sizeof(VNMachine));
     if( !ret ) { perror("malloc"); abort();}
@@ -61,7 +53,7 @@ VNMachine* VNMachine_new(void){
     if(!(ret->memory && ret->input_buffer && ret->output_buffer) ){ perror("malloc"); abort();}
 
     for( int i =0; i<256; i++)  ret->memory[i] = 0;
-    ret->running = VNMachine_halt_flag;
+    ret->state = VNM_ENUM_HALT;
 
     REPORT("VNM created \n");
 
@@ -160,17 +152,17 @@ void VNMachine_ctrlExecute( VNMachine* VNM, vnmcmd* exec ){
 }
 
 void VNMachine_PCBoot( VNMachine* VNM ){
-    VNM->running =  VNMachine_running_flag;
+    VNM->state =  VNM_ENUM_RUN;
     VNM->pc = 0;
     REPORT("VNM Boot \t; start reading cmd from address 00000000 \n");
     VNMachine_PCRun( VNM);
 }
 void VNMachine_PCShutdown( VNMachine* VNM ){
-    VNM->running =  VNMachine_halt_flag;
+    VNM->state =  VNM_ENUM_HALT;
     REPORT("VNM Shutdown \t; exit pc value : %08b \n", VNM->pc );
 }
 void VNMachine_PCRun( VNMachine* VNM ){
-    while( VNM-> running == VNMachine_running_flag ){
+    while( VNM-> state == VNM_ENUM_RUN ){
         REPORT("VNM Running \t; Current pc value : %08b \n", VNM->pc );
         VNMachine_ctrlExecute( VNM, 
                         VNMachine_ctrlDecode( VNM, 
