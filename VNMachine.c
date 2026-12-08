@@ -135,14 +135,14 @@ uint8_t VNMachine_ctrlFetch( VNMachine* VNM ){
     VNM->pc++;
     return inst;
 }
-//typedef enum{ VNM_OP
+typedef enum{ VNM_OP_LOAD = 1, VNM_OP_ADD, VNM_OP_STORE, VNM_OP_SHUTDOWN =255 }VNMOperation;
 vnmcmd* VNMachine_ctrlDecode( VNMachine* VNM, uint8_t inst){
     REPORT("VNM decoding \t; source code : %08b\n", inst);
     switch (inst) {
-            case 1  :   return cmd_load ;
-            case 2  :   return cmd_add ;
-            case 3  :   return cmd_store ;
-            case 255:   return cmd_shutdown ;
+            case VNM_OP_LOAD  :   return cmd_load ;
+            case VNM_OP_ADD  :   return cmd_add ;
+            case VNM_OP_STORE  :   return cmd_store ;
+            case VNM_OP_SHUTDOWN:   return cmd_shutdown ;
     }
     perror("decode vnmcmd failed\n"); abort();
 }
