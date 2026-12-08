@@ -44,14 +44,12 @@ VNMachine* VNMachine_new(void){
 
     VNMachine* ret = malloc(sizeof(VNMachine));
     if( !ret ) { perror("malloc"); abort();}
-    *ret = (VNMachine){};
 
-    ret->memory = malloc(sizeof(uint8_t)*256);
+    ret->memory = calloc(256,sizeof(uint8_t));
     ret->input_buffer = malloc(sizeof(uint8_t));
     ret->output_buffer = malloc(sizeof(uint8_t));
     if(!(ret->memory && ret->input_buffer && ret->output_buffer) ){ perror("malloc"); abort();}
 
-    for( int i =0; i<256; i++)  ret->memory[i] = 0;
     ret->state = VNM_STATE_HALT;
 
     REPORT("VNM created \n");
