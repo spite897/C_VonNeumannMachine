@@ -33,23 +33,24 @@ typedef struct VNMachine{
 typedef void vnmcmd( VNMachine* );
 
 VNMachine* VNMachine_new(void);
-void VNMachine_free( VNMachine* VNM );
-int VNMachine_isRunning( VNMachine* VNM);
+void VNMachine_free( VNMachine* vnm );
+int VNMachine_isRunning( VNMachine* vnm);
 
-void VNMachine_inputToMemory( VNMachine* VNM, uint8_t address);
-void VNMachine_outputFromMemory( VNMachine* VNM, uint8_t address );
+void VNMachine_inputToMemory( VNMachine* vnm, uint8_t address);
+void VNMachine_outputFromMemory( VNMachine* vnm, uint8_t address );
 
-uint8_t VNMachine_memRead( VNMachine* VNM, uint8_t address );
-void VNMachine_memWrite( VNMachine* VNM, uint8_t address, uint8_t value );
+uint8_t VNMachine_memRead( VNMachine* vnm, uint8_t address );
+void VNMachine_memWrite( VNMachine* vnm, uint8_t address, uint8_t value );
 
-void VNMachine_aluAdd( VNMachine* VNM, uint8_t operand );
-void VNMachine_aluLoad( VNMachine* VNM, uint8_t operand );
+void VNMachine_aluAdd( VNMachine* vnm, uint8_t operand );
+void VNMachine_aluLoad( VNMachine* vnm, uint8_t operand );
 
-uint8_t VNMachine_ctrlFetch( VNMachine* VNM );
-vnmcmd* VNMachine_ctrlDecode( VNMachine* VNM, uint8_t inst);
-void VNMachine_ctrlExecute( VNMachine* VNM, vnmcmd* exec );
+uint8_t VNMachine_ctrlFetch( VNMachine* vnm );
+vnmcmd* VNMachine_ctrlDecode( VNMachine* vnm, uint8_t inst);
+void VNMachine_ctrlExecute( VNMachine* vnm, vnmcmd* exec );
 
-void VNMachine_PCBoot( VNMachine* VNM );
-void VNMachine_PCShutdown( VNMachine* VNM );
-void VNMachine_PCRun( VNMachine* VNM);
+void VNMachine_PCBoot( VNMachine* vnm );
+void VNMachine_PCShutdown( VNMachine* vnm );
+void VNMachine_PCStep( VNMachine* vnm);
+void VNMachine_PCRun( VNMachine* vnm);
 #endif

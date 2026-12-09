@@ -43,7 +43,7 @@ VNMachine_test: VNMachine.o
  */
 VNMachine* VNMachine_new(void){
 
-    VNMachine* ret = malloc(sizeof(VNMachine));
+    VNMachine* ret = calloc(1,sizeof(VNMachine));
     if( !ret ) { perror("malloc"); abort();}
 
     ret->memory = calloc(256,sizeof(uint8_t));
@@ -60,12 +60,12 @@ VNMachine* VNMachine_new(void){
 
 /** free the VNM object.
  */
-void VNMachine_free( VNMachine* VNM ){
-    if(!VNM) return;
-    free( VNM-> memory );
-    free( VNM-> input_buffer);
-    free( VNM-> output_buffer);
-    free( VNM);
+void VNMachine_free( VNMachine* vnm ){
+    if(!vnm) return;
+    free( vnm-> memory );
+    free( vnm-> input_buffer);
+    free( vnm-> output_buffer);
+    free( vnm);
     REPORT("VNM teardown \n");
 }
 
@@ -73,8 +73,8 @@ void VNMachine_free( VNMachine* VNM ){
  *
  * \return 1 => run  ;  0 => halt
  */
-int VNMachine_isRunning( VNMachine* VNM){
-    if( VNM->state == VNM_STATE_RUN )   return 1;
+int VNMachine_isRunning( VNMachine* vnm){
+    if( vnm->state == VNM_STATE_RUN )   return 1;
     else                                return 0;
 }
 
@@ -82,18 +82,18 @@ int VNMachine_isRunning( VNMachine* VNM){
  *
  * \param address the 8-bit address of the VNM mem
  * */
-uint8_t VNMachine_memRead( VNMachine* VNM, uint8_t address ){
+uint8_t VNMachine_memRead( VNMachine* vnm, uint8_t address ){
     VNMAC( address );
-    REPORT("VNM mem fetch at %08b \t; value : %08b \n", address, VNM-> memory[address]);
-    return VNM -> memory[address] ;
+    REPORT("VNM mem fetch at %08b \t; value : %08b \n", address, vnm-> memory[address]);
+    return vnm -> memory[address] ;
 }
 /** Write given data to VNM mem of given address.
  *
  * \param address the 8-bit address of the VNM mem
  * */
-void VNMachine_memWrite( VNMachine* VNM, uint8_t address, uint8_t value ){
+void VNMachine_memWrite( VNMachine* vnm, uint8_t address, uint8_t value ){
     VNMAC( address );
-    VNM -> memory[address] = value ;
+    vnm -> memory[address] = value ;
     REPORT("VNM mem write at %08b \t; value : %08b \n", address, value);
 }
 
@@ -101,51 +101,51 @@ void VNMachine_memWrite( VNMachine* VNM, uint8_t address, uint8_t value ){
  *
  * \param address the 8-bit address of the VNM mem
  * */
-void VNMachine_inputToMemory( VNMachine* VNM, uint8_t address){
+void VNMachine_inputToMemory( VNMachine* vnm, uint8_t address){
     VNMAC( address );
-    VNMachine_memWrite( VNM, address, * (VNM->input_buffer));
-    REPORT("VNM mem input2mem at %08b \t; value : %08b \n", address, *VNM->input_buffer);
+    VNMachine_memWrite( vnm, address, * (vnm->input_buffer));
+    REPORT("VNM mem input2mem at %08b \t; value : %08b \n", address, *vnm->input_buffer);
 }
 /** Fetch data from VNM mem of given address to output_buffer.
  *
  * \param address the 8-bit address of the VNM mem
  * */
-void VNMachine_outputFromMemory( VNMachine* VNM, uint8_t address ){
+void VNMachine_outputFromMemory( VNMachine* vnm, uint8_t address ){
     VNMAC( address );
-    *(VNM -> output_buffer) = VNMachine_memRead(VNM, address);
-    REPORT("VNM mem mem2output at %08b \t; value : %08b \n", address, *VNM->output_buffer);
+    *(vnm -> output_buffer) = VNMachine_memRead(vnm, address);
+    REPORT("VNM mem mem2output at %08b \t; value : %08b \n", address, *vnm->output_buffer);
 }
 
 /** do the plus calculation. plus VNM acc and given operand.
  *
  * \param operand the data to be added with VNM acc.
  * */
-void VNMachine_aluAdd( VNMachine* VNM, uint8_t operand ){
-    VNM->acc += operand;
-    REPORT("VNM alu add \t; new value : %08b \n", VNM->acc);
+void VNMachine_aluAdd( VNMachine* vnm, uint8_t operand ){
+    vnm->acc += operand;
+    REPORT("VNM alu add \t; new value : %08b \n", vnm->acc);
 }
 /** load given data to VNM acc.
  *
  * \param operand the data to be loadet to VNM acc.
  * */
-void VNMachine_aluLoad( VNMachine* VNM, uint8_t operand ){
-    VNM->acc = operand;
+void VNMachine_aluLoad( VNMachine* vnm, uint8_t operand ){
+    vnm->acc = operand;
     REPORT("VNM alu load \t; value : %08b \n", operand);
 }
 
-static void cmd_read (VNMachine* VNM) { VNM->reg = VNMachine_memRead(VNM, VNM->pc);VNM->pc++;}
-static void cmd_load (VNMachine* VNM) { REPORT("VNMCMD load\n")     ; cmd_read(VNM); VNMachine_aluLoad(VNM, VNM->reg); }
-static void cmd_add (VNMachine* VNM) { REPORT("VNMCMD add\n")       ; cmd_read(VNM); VNMachine_aluAdd(VNM, VNM->reg); }
-static void cmd_store (VNMachine* VNM) { REPORT("VNMCMD store\n")   ; cmd_read(VNM); VNMachine_memWrite(VNM, VNM->reg, VNM->acc );  }
-static void cmd_shutdown( VNMachine* VNM ) {REPORT("VNMCMD shutdown\n");VNMachine_PCShutdown( VNM );}
-uint8_t VNMachine_ctrlFetch( VNMachine* VNM ){
-    uint8_t inst = VNMachine_memRead( VNM, VNM->pc );
-    REPORT("VNM ctrl fetch at %08b \t; value : %08b \n", VNM->pc, inst);
-    VNM->pc++;
+static void cmd_read (VNMachine* vnm) { vnm->reg = VNMachine_memRead(vnm, vnm->pc);vnm->pc++;}
+static void cmd_load (VNMachine* vnm) { REPORT("VNMCMD load\n")     ; cmd_read(vnm); VNMachine_aluLoad(vnm, vnm->reg); }
+static void cmd_add (VNMachine* vnm) { REPORT("VNMCMD add\n")       ; cmd_read(vnm); VNMachine_aluAdd(vnm, vnm->reg); }
+static void cmd_store (VNMachine* vnm) { REPORT("VNMCMD store\n")   ; cmd_read(vnm); VNMachine_memWrite(vnm, vnm->reg, vnm->acc );  }
+static void cmd_shutdown( VNMachine* vnm ) {REPORT("VNMCMD shutdown\n");VNMachine_PCShutdown( vnm );}
+uint8_t VNMachine_ctrlFetch( VNMachine* vnm ){
+    uint8_t inst = VNMachine_memRead( vnm, vnm->pc );
+    REPORT("VNM ctrl fetch at %08b \t; value : %08b \n", vnm->pc, inst);
+    vnm->pc++;
     return inst;
 }
 typedef enum{ VNM_OP_LOAD = 1, VNM_OP_ADD, VNM_OP_STORE, VNM_OP_SHUTDOWN =255 }VNMOperation;
-vnmcmd* VNMachine_ctrlDecode( VNMachine* VNM, uint8_t inst){
+vnmcmd* VNMachine_ctrlDecode( VNMachine* vnm, uint8_t inst){
     REPORT("VNM decoding \t; source code : %08b\n", inst);
     switch (inst) {
             case VNM_OP_LOAD  :   return cmd_load ;
@@ -155,32 +155,32 @@ vnmcmd* VNMachine_ctrlDecode( VNMachine* VNM, uint8_t inst){
     }
     fprintf(stderr,"decode vnmcmd failed ; failed code : %08b\n", inst); abort();
 }
-void VNMachine_ctrlExecute( VNMachine* VNM, vnmcmd* exec ){
+void VNMachine_ctrlExecute( VNMachine* vnm, vnmcmd* exec ){
     REPORT("VNM into cmd\n");
-    exec(VNM);
+    exec(vnm);
 }
 
-void VNMachine_PCBoot( VNMachine* VNM ){
-    VNM->state =  VNM_STATE_RUN;
-    VNM->pc = 0;
+void VNMachine_PCBoot( VNMachine* vnm ){
+    vnm->state =  VNM_STATE_RUN;
+    vnm->pc = 0;
     REPORT("VNM Boot \t; start reading cmd from address 00000000 \n");
-    VNMachine_PCRun( VNM);
+    VNMachine_PCRun( vnm);
 }
-void VNMachine_PCShutdown( VNMachine* VNM ){
-    VNM->state =  VNM_STATE_HALT;
-    REPORT("VNM Shutdown \t; exit pc value : %08b \n", VNM->pc );
+void VNMachine_PCShutdown( VNMachine* vnm ){
+    vnm->state =  VNM_STATE_HALT;
+    REPORT("VNM Shutdown \t; exit pc value : %08b \n", vnm->pc );
 }
-void VNMachine_PCStep( VNMachine* VNM ){
-    if(!VNMachine_isRunning(VNM)) {perror("try to STEP when VNM is halted\n"); abort();}
-    REPORT("VNM Running \t; Current pc value : %08b \n", VNM->pc );
-    VNMachine_ctrlExecute( VNM, 
-        VNMachine_ctrlDecode( VNM, 
-        VNMachine_ctrlFetch( VNM )));
+void VNMachine_PCStep( VNMachine* vnm ){
+    if(!VNMachine_isRunning(vnm)) {perror("try to STEP when VNM is halted\n"); abort();}
+    REPORT("VNM Running \t; Current pc value : %08b \n", vnm->pc );
+    VNMachine_ctrlExecute( vnm, 
+        VNMachine_ctrlDecode( vnm, 
+        VNMachine_ctrlFetch( vnm )));
 }
-void VNMachine_PCRun( VNMachine* VNM ){
+void VNMachine_PCRun( VNMachine* vnm ){
     uint8_t cycles = 0;
-    while( VNMachine_isRunning(VNM) ){
-        VNMachine_PCStep( VNM );
+    while( VNMachine_isRunning(vnm) ){
+        VNMachine_PCStep( vnm );
         cycles ++;
         if ( cycles == VNMACHINE_PC_MAX_CYCLE ) break;
     }
