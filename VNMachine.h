@@ -23,7 +23,7 @@ typedef struct VNMachine{
     uint8_t acc;           /**< (ALU) accumulator */
     uint8_t reg;           /**< (ALU) temporary register*/
 
-    uint8_t pc;            /**< (CTRL) address to next instruction */
+    uint8_t pc;            /**< (CTRL) Program Counter, address to next instruction */
     VNMState state;              /**< (CTRL) running flag */
 
     uint8_t* input_buffer;        /**< (INPUT DEVICE) */

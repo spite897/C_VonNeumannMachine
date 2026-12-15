@@ -8,3 +8,6 @@
 
  > usage
  > - run `make` cmd ( make sure all required packs installed, also see makefile )
+
+ > TODO
+ > - ir : inst reg
