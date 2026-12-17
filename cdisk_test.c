@@ -21,7 +21,7 @@ void test_new(dfixture* df, gconstpointer test_data G_GNUC_UNUSED){
     }
 }
 void test_storeload(dfixture* df, gconstpointer test_data G_GNUC_UNUSED){
-    uint8_t d1[256] = {1}, *d2;
+    FVNM_DATA_T d1[256] = {1}, *d2;
     cdisk_store(df->disk, 0, d1);
     cdisk_store(df->disk, 1, d1);
     cdisk_store(df->disk, 2, d1);

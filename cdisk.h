@@ -8,7 +8,7 @@
  * A sector is defaultly of size of 256B.
  */
 typedef struct {
-    uint8_t data[CDISK_DISKSECTOR_DATASIZE];
+    FVNM_DATA_T data[CDISK_DISKSECTOR_DATASIZE];
 } DiskSector;
 
 /** Disk object
@@ -27,12 +27,12 @@ Disk* cdisk_new  (void);
  * \param sec num to select the sector.
  * \return pointer to int8 list.
  */
-uint8_t* cdisk_load (Disk* disk, uint8_t sec );
+FVNM_DATA_T* cdisk_load (Disk* disk, FVNM_DATA_T sec );
 /** store given data to the sector.
  * \param sec num to select the sector.
- * \param data pointer to a uint8_t list ( defaultly require 256 length, see \ref CDISK_DISKSECTOR_DATASIZE .
+ * \param data pointer to a FVNM_DATA_T list ( defaultly require 256 length, see \ref CDISK_DISKSECTOR_DATASIZE .
  */
-void cdisk_store(Disk* disk, int sec, uint8_t* data );
+void cdisk_store(Disk* disk, int sec, FVNM_DATA_T* data );
 /** Free the Disk obj.
  */
 void cdisk_teardown( Disk* disk );

@@ -8,10 +8,14 @@
 #include<stdlib.h>
 #include<stdint.h>
 
+#define FVNM_DATA_T               uint8_t
+
 #define CDISK_DISKSECTOR_DATASIZE 256
 #define CDISK_DISKSECTOR_NUM      8
 
 #define CMEM_MEMORYSIZE           256
+
+#define CCAC_CACHESIZE            8
 
 #ifdef FULLVNM_REPORT_FLAG
 #define FVNM_TRACKER_DEF  struct { char* name ;int data1; int data2; } tracker
@@ -32,6 +36,9 @@
 
 #include"cdisk.h"
 #include"cmemory.h"
+#include"ccache.h"
+
+
 
 
 #endif

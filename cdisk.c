@@ -9,15 +9,15 @@ Disk* cdisk_new  (void){
     return ret;
 }
 
-uint8_t* cdisk_load (Disk* disk, uint8_t sec ){
+FVNM_DATA_T* cdisk_load (Disk* disk, FVNM_DATA_T sec ){
     REPORT("DISK load, sector : %d \n" , sec);
     FVNM_TRACKER_ADD(disk,data1); 
     return disk->sectors[sec].data;
 }
 
-void cdisk_store(Disk* disk, int sec, uint8_t* data ){
+void cdisk_store(Disk* disk, int sec, FVNM_DATA_T* data ){
     REPORT("DISK store, sector : %d \n" , sec);
-    uint8_t* p = disk->sectors[sec].data ;
+    FVNM_DATA_T* p = disk->sectors[sec].data ;
     for( int i = 0; i < CDISK_DISKSECTOR_DATASIZE ; i++){
         *p = *data;
         p++ ; data ++;
