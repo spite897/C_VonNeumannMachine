@@ -10,7 +10,8 @@ typedef struct {
 
 Cache*          ccache_new(void);
 FVNM_DATA_T*    ccache_shoot(Cache* cache, FVNM_DATA_T addr );
-void            ccache_write(Cache* cache, FVNM_DATA_T index, FVNM_DATA_T addr, FVNM_DATA_T data );
+void            ccache_writeByIndex(Cache* cache, FVNM_DATA_T index, FVNM_DATA_T addr, FVNM_DATA_T data );
+void            ccache_write(Cache* cache, FVNM_DATA_T addr, FVNM_DATA_T data );
 void            ccache_load(Cache* cache, FVNM_DATA_T addr, FVNM_DATA_T* block );
 void            ccache_teardown(Cache* cache);
 

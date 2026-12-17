@@ -18,14 +18,21 @@ FVNM_DATA_T*    ccache_shoot(Cache* cache, FVNM_DATA_T addr ){
     if ( cache->lines[index][0] == addr ) {FVNM_TRACKER_ADD(cache,data1);return cache->lines[index]+1;}
     else                                  {return CCACHE_MISS_FLAG;}
 }
-void            ccache_write(Cache* cache, FVNM_DATA_T index,FVNM_DATA_T addr, FVNM_DATA_T data ){
+void ccache_writeByIndex(Cache* cache, FVNM_DATA_T index ,FVNM_DATA_T addr, FVNM_DATA_T data ){
     REPORT("CACHE write, index: %d, value: %d: %d \n", index, addr, data);
     cache->lines[index][0] = addr; cache->lines[index][1] = data;
 }
-void            ccache_load(Cache* cache, FVNM_DATA_T addr, FVNM_DATA_T* block ){
+void ccache_write(Cache* cache, FVNM_DATA_T addr, FVNM_DATA_T data ){
+    FVNM_DATA_T index = addr % CCAC_CACHESIZE;
+    ccache_writeByIndex(cache, index, addr, data);
+}
+void ccache_load(Cache* cache, FVNM_DATA_T addr, FVNM_DATA_T* block ){
     REPORT("CACHE load block\n");
+    FVNM_DATA_T offset = addr % CCAC_CACHESIZE ;
+
     for( int i=0; i< CCAC_CACHESIZE; i++){
-        ccache_write(cache, i, addr+i, block[i]);
+        ccache_writeByIndex(cache, offset, addr+i, block[i]);
+        offset = (offset + 1) % CCAC_CACHESIZE;
     }
 }
 

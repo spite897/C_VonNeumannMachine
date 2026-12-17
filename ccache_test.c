@@ -21,10 +21,10 @@ void test_new(cfixture* cf, gconstpointer test_data G_GNUC_UNUSED){
     }
 }
 void test_writeShoot(cfixture* cf, gconstpointer test_data G_GNUC_UNUSED){
-    ccache_write(cf->cache, 0, 0, 2);
-    ccache_write(cf->cache, 2, 2, 255);
-    ccache_write(cf->cache, 5, 5, 8);
-    ccache_write(cf->cache, 7, 255, 200);
+    ccache_write(cf->cache, 0, 2);
+    ccache_write(cf->cache, 2, 255);
+    ccache_write(cf->cache, 5, 8);
+    ccache_write(cf->cache, 255, 200);
     g_assert_cmpint( *ccache_shoot(cf->cache, 0), ==, 2 );
     g_assert_cmpint( *ccache_shoot(cf->cache, 2), ==, 255 );
     g_assert_cmpint( *ccache_shoot(cf->cache, 5), ==, 8 );
@@ -35,6 +35,10 @@ void test_load(cfixture* cf, gconstpointer test_data G_GNUC_UNUSED){
     ccache_load(cf->cache, 8, d);
     g_assert_cmpint( *ccache_shoot(cf->cache, 8  ), ==, 255 );
     g_assert_cmpint( *ccache_shoot(cf->cache, 15 ), ==, 5 );
+
+    ccache_load(cf->cache, 9, d);
+    g_assert_cmpint( *ccache_shoot(cf->cache, 9  ), ==, 255 );
+    g_assert_cmpint( *ccache_shoot(cf->cache, 16 ), ==, 5 );
 }
 
 int main(int argc, char** argv){
